@@ -1,0 +1,133 @@
+namespace humanize
+
+/// A span of time in the words a person would use.
+///
+/// The seconds are yours to pass, so the same call always gives the same
+/// answer and a test never needs a clock.
+pub fn relative(seconds: i64) -> str {
+    let past = seconds < 0
+    let size = if past { -seconds } else { seconds }
+    if size < 45 {
+        return "just now"
+    }
+    if size < 90 {
+        return tense(past, "1 minute")
+    }
+    if size < 2700 {
+        return tense(past, "${std.text.show(round_half(size, 60))} minutes")
+    }
+    if size < 5400 {
+        return tense(past, "1 hour")
+    }
+    if size < 79200 {
+        return tense(past, "${std.text.show(round_half(size, 3600))} hours")
+    }
+    if size < 129600 {
+        return tense(past, "1 day")
+    }
+    if size < 2505600 {
+        return tense(past, "${std.text.show(round_half(size, 86400))} days")
+    }
+    if size < 3888000 {
+        return tense(past, "1 month")
+    }
+    if size < 29808000 {
+        return tense(past, "${std.text.show(round_half(size, 2592000))} months")
+    }
+    if size < 47304000 {
+        return tense(past, "1 year")
+    }
+    tense(past, "${std.text.show(round_half(size, 31536000))} years")
+}
+
+fn tense(past: bool, phrase: str) -> str {
+    if past {
+        return "${phrase} ago"
+    }
+    "in ${phrase}"
+}
+
+fn round_half(value: i64, unit: i64) -> i64 {
+    (value + unit / 2) / unit
+}
+
+/// A byte count in the units a person reads: 1.5 MB, not 1572864 bytes.
+pub fn bytes(count: u64) -> str {
+    if count < 1000 {
+        return "${std.text.show(count)} B"
+    }
+    let units = ["kB", "MB", "GB", "TB", "PB"]
+    let value = count.to_f64()
+    let i: u64 = 0
+    while i < 5 {
+        value = value / 1000.0
+        if value < 1000.0 || i == 4 {
+            return "${one_decimal(value)} ${units[i]}"
+        }
+        i += 1
+    }
+    "${one_decimal(value)} PB"
+}
+
+/// One decimal place, without a trailing `.0`.
+pub fn one_decimal(value: f64) -> str {
+    let rounded = (value * 10.0).round() / 10.0
+    if rounded == rounded.trunc() {
+        return std.text.show(rounded.trunc().to_i64())
+    }
+    std.text.show(rounded)
+}
+
+/// 1st, 2nd, 3rd, 4th, 11th, 21st.
+pub fn ordinal(n: u64) -> str {
+    let last_two = n % 100
+    if last_two >= 11 && last_two <= 13 {
+        return "${std.text.show(n)}th"
+    }
+    let last = n % 10
+    if last == 1 {
+        return "${std.text.show(n)}st"
+    }
+    if last == 2 {
+        return "${std.text.show(n)}nd"
+    }
+    if last == 3 {
+        return "${std.text.show(n)}rd"
+    }
+    "${std.text.show(n)}th"
+}
+
+/// The word for a count, in English.
+pub fn plural(n: u64, one: str, other: str) -> str {
+    if n == 1 {
+        return one.clone()
+    }
+    other.clone()
+}
+
+/// A count with its word: `1 file`, `3 files`.
+pub fn count(n: u64, one: str, other: str) -> str {
+    "${std.text.show(n)} ${plural(n, one, other)}"
+}
+
+/// A number with thousands separated: 1234567 becomes 1,234,567.
+pub fn grouped(n: i64) -> str {
+    let digits = std.text.show(if n < 0 { -n } else { n })
+    let out = ""
+    let len = digits.len()
+    let i: u64 = 0
+    while i < len {
+        if i > 0 && (len - i) % 3 == 0 {
+            out.push(",")
+        }
+        let b = digits.byte(i)
+        if b < 128 {
+            out.push_byte(b)
+        }
+        i += 1
+    }
+    if n < 0 {
+        return "-${out}"
+    }
+    out
+}

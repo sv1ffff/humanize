@@ -1,0 +1,83 @@
+namespace humanize
+
+/// The six shapes an Arabic noun takes after a number.
+@derive(Copy, Eq)
+pub enum Category {
+    Zero,
+    One,
+    Two,
+    Few,
+    Many,
+    Other,
+}
+
+/// The word for a counted thing, in each of the six shapes.
+pub struct ArabicForms {
+    pub zero: str,
+    pub one: str,
+    pub two: str,
+    pub few: str,
+    pub many: str,
+    pub other: str,
+}
+
+/// Which shape a count takes.
+///
+/// This is the rule Arabic actually follows, and the reason a naive `n == 1`
+/// check is wrong: 3 takes one word, 11 takes another, 100 takes a third.
+pub fn arabic_category(n: u64) -> Category {
+    if n == 0 {
+        return .Zero
+    }
+    if n == 1 {
+        return .One
+    }
+    if n == 2 {
+        return .Two
+    }
+    let rest = n % 100
+    if rest >= 3 && rest <= 10 {
+        return .Few
+    }
+    if rest >= 11 && rest <= 99 {
+        return .Many
+    }
+    .Other
+}
+
+/// The word for a count.
+pub fn arabic_word(n: u64, f: ArabicForms) -> str {
+    match arabic_category(n) {
+        Category.Zero => f.zero.clone(),
+        Category.One => f.one.clone(),
+        Category.Two => f.two.clone(),
+        Category.Few => f.few.clone(),
+        Category.Many => f.many.clone(),
+        Category.Other => f.other.clone(),
+    }
+}
+
+/// A count with its word: `3 رسائل`, `11 رسالة`, `100 رسالة`.
+pub fn arabic_count(n: u64, f: ArabicForms) -> str {
+    "${std.text.show(n)} ${arabic_word(n, f)}"
+}
+
+/// The same, in Arabic-Indic digits: `٣ رسائل`.
+pub fn arabic_count_digits(n: u64, f: ArabicForms) -> str {
+    "${arabic_digits(n)} ${arabic_word(n, f)}"
+}
+
+/// A number written with the digits Arabic uses: 2026 becomes ٢٠٢٦.
+pub fn arabic_digits(n: u64) -> str {
+    let plain = std.text.show(n)
+    let out = ""
+    let i: u64 = 0
+    while i < plain.len() {
+        let d = plain.byte(i)
+        if d >= 48 && d <= 57 {
+            out.push_scalar((d - 48).to_u64().to_u32() + 1632)
+        }
+        i += 1
+    }
+    out
+}

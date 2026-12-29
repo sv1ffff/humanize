@@ -1,0 +1,113 @@
+namespace humanize
+
+fn forms() -> ArabicForms {
+    ArabicForms {
+        zero: "لا رسائل",
+        one: "رسالة واحدة",
+        two: "رسالتان",
+        few: "رسائل",
+        many: "رسالة",
+        other: "رسالة",
+    }
+}
+
+test "a moment is just now" {
+    assert relative(0) == "just now"
+    assert relative(30) == "just now"
+    assert relative(-44) == "just now"
+}
+
+test "minutes, both ways" {
+    assert relative(45) == "in 1 minute"
+    assert relative(60) == "in 1 minute"
+    assert relative(120) == "in 2 minutes"
+    assert relative(-120) == "2 minutes ago"
+    assert relative(-3600) == "1 hour ago"
+}
+
+test "hours and days" {
+    assert relative(3600) == "in 1 hour"
+    assert relative(7200) == "in 2 hours"
+    assert relative(86400) == "in 1 day"
+    assert relative(-172800) == "2 days ago"
+}
+
+test "months and years" {
+    assert relative(2592000) == "in 1 month"
+    assert relative(5184000) == "in 2 months"
+    assert relative(31536000) == "in 1 year"
+    assert relative(63072000) == "in 2 years"
+    assert relative(-63072000) == "2 years ago"
+}
+
+test "bytes read the way a person reads them" {
+    assert bytes(0) == "0 B"
+    assert bytes(999) == "999 B"
+    assert bytes(1000) == "1 kB"
+    assert bytes(1500) == "1.5 kB"
+    assert bytes(1572864) == "1.6 MB"
+    assert bytes(1000000000) == "1 GB"
+    assert bytes(2500000000000) == "2.5 TB"
+}
+
+test "ordinals follow the english rule" {
+    assert ordinal(1) == "1st"
+    assert ordinal(2) == "2nd"
+    assert ordinal(3) == "3rd"
+    assert ordinal(4) == "4th"
+    assert ordinal(11) == "11th"
+    assert ordinal(12) == "12th"
+    assert ordinal(13) == "13th"
+    assert ordinal(21) == "21st"
+    assert ordinal(22) == "22nd"
+    assert ordinal(23) == "23rd"
+    assert ordinal(101) == "101st"
+    assert ordinal(111) == "111th"
+}
+
+test "counts take the right word" {
+    assert count(1, "file", "files") == "1 file"
+    assert count(0, "file", "files") == "0 files"
+    assert count(3, "file", "files") == "3 files"
+}
+
+test "long numbers get separators" {
+    assert grouped(0) == "0"
+    assert grouped(999) == "999"
+    assert grouped(1000) == "1,000"
+    assert grouped(1234567) == "1,234,567"
+    assert grouped(-1234) == "-1,234"
+}
+
+test "arabic has six shapes, not two" {
+    assert arabic_category(0) == .Zero
+    assert arabic_category(1) == .One
+    assert arabic_category(2) == .Two
+    assert arabic_category(3) == .Few
+    assert arabic_category(10) == .Few
+    assert arabic_category(11) == .Many
+    assert arabic_category(99) == .Many
+    assert arabic_category(100) == .Other
+    assert arabic_category(101) == .Other
+    assert arabic_category(103) == .Few
+    assert arabic_category(111) == .Many
+    assert arabic_category(1000) == .Other
+}
+
+test "an arabic count reads the way an arabic speaker writes it" {
+    let f = forms()
+    assert arabic_count(0, f) == "0 لا رسائل"
+    assert arabic_count(1, f) == "1 رسالة واحدة"
+    assert arabic_count(2, f) == "2 رسالتان"
+    assert arabic_count(3, f) == "3 رسائل"
+    assert arabic_count(11, f) == "11 رسالة"
+    assert arabic_count(99, f) == "99 رسالة"
+    assert arabic_count(100, f) == "100 رسالة"
+    assert arabic_count(103, f) == "103 رسائل"
+}
+
+test "arabic digits are the ones arabic readers use" {
+    assert arabic_digits(2026) == "٢٠٢٦"
+    assert arabic_digits(0) == "٠"
+    assert arabic_count_digits(3, forms()) == "٣ رسائل"
+}

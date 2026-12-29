@@ -1,0 +1,33 @@
+namespace humanize
+
+/// The words the README shows: a time, a size, an ordinal, a grouped number,
+/// and the three Arabic shapes that a naive plural check gets wrong.
+pub fn messages() -> ArabicForms {
+    ArabicForms {
+        zero: "لا رسائل",
+        one: "رسالة واحدة",
+        two: "رسالتان",
+        few: "رسائل",
+        many: "رسالة",
+        other: "رسالة",
+    }
+}
+
+pub fn demo() -> str {
+    let f = messages()
+    let out = ""
+    out.push(relative(-120))
+    out.push("\n")
+    out.push(bytes(1572864))
+    out.push("\n")
+    out.push(ordinal(23))
+    out.push("\n")
+    out.push(grouped(1234567))
+    out.push("\n")
+    out.push(arabic_count(3, f))
+    out.push("\n")
+    out.push(arabic_count(11, f))
+    out.push("\n")
+    out.push(arabic_count_digits(3, f))
+    out
+}
