@@ -1,5 +1,7 @@
 # humanize
 
+[![BloodPkg](https://bloodpkg.org/badge/sv1ffff/humanize.svg)](https://bloodpkg.org/pkg/sv1ffff/humanize/)
+
 Turns numbers into the words a person would use, in English and in Arabic.
 
 ```
